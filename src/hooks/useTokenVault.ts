@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
 	createTokenAccount,
@@ -12,11 +12,18 @@ import {
 } from "../lib/tokenAccounts";
 import {
 	createRandomSecret,
-	generateTotp,
+	generateTotpPair,
 	secondsRemaining,
 } from "../lib/totp";
 
 export type TokenFormState = TokenFormInput;
+
+export type CodeKind = "current" | "next";
+
+export type CopiedCodeState = {
+	accountId: string;
+	kind: CodeKind;
+} | null;
 
 export const defaultTokenForm: TokenFormState = {
 	issuer: "",
@@ -34,14 +41,34 @@ export function useTokenVault() {
 	const [query, setQuery] = useState("");
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const [codes, setCodes] = useState<Record<string, string>>({});
+	const [nextCodes, setNextCodes] = useState<Record<string, string>>({});
 	const [now, setNow] = useState(Date.now());
 	const [showSecret, setShowSecret] = useState(false);
-	const [copiedId, setCopiedId] = useState<string | null>(null);
+	const [copiedCode, setCopiedCode] = useState<CopiedCodeState>(null);
 	const [message, setMessage] = useState("");
 	const [deletedAccount, setDeletedAccount] = useState<TokenAccount | null>(
 		null,
 	);
 	const [hasLoadedAccounts, setHasLoadedAccounts] = useState(false);
+	const copyTimerRef = useRef<number | null>(null);
+	const lastMessageRef = useRef("");
+
+	function announce(nextMessage: string) {
+		const resolved =
+			nextMessage === lastMessageRef.current
+				? `${nextMessage}\u00A0`
+				: nextMessage;
+		lastMessageRef.current = resolved;
+		setMessage(resolved);
+	}
+
+	useEffect(() => {
+		return () => {
+			if (copyTimerRef.current !== null) {
+				window.clearTimeout(copyTimerRef.current);
+			}
+		};
+	}, []);
 
 	useEffect(() => {
 		if (!message) {
@@ -97,22 +124,29 @@ export function useTokenVault() {
 			const entries = await Promise.all(
 				accounts.map(async (item) => {
 					try {
-						const code = await generateTotp({
+						const pair = await generateTotpPair({
 							secret: item.secret,
 							period: item.period,
 							digits: item.digits,
 							algorithm: item.algorithm,
 							now,
 						});
-						return [item.id, code] as const;
+						return [item.id, pair] as const;
 					} catch {
-						return [item.id, "------"] as const;
+						return [item.id, { current: "", next: "" }] as const;
 					}
 				}),
 			);
 
 			if (active) {
-				setCodes(Object.fromEntries(entries));
+				const currentMap: Record<string, string> = {};
+				const nextMap: Record<string, string> = {};
+				for (const [id, pair] of entries) {
+					currentMap[id] = pair.current;
+					nextMap[id] = pair.next;
+				}
+				setCodes(currentMap);
+				setNextCodes(nextMap);
 			}
 		}
 
@@ -135,7 +169,10 @@ export function useTokenVault() {
 
 	const selectedAccount =
 		accounts.find((item) => item.id === selectedId) ?? accounts[0] ?? null;
-	const selectedCode = selectedAccount ? codes[selectedAccount.id] : "";
+	const selectedCode = selectedAccount ? (codes[selectedAccount.id] ?? "") : "";
+	const selectedNextCode = selectedAccount
+		? (nextCodes[selectedAccount.id] ?? "")
+		: "";
 	const remaining = secondsRemaining(now, selectedAccount?.period ?? 30);
 	const progress = selectedAccount
 		? ((selectedAccount.period - remaining) / selectedAccount.period) * 100
@@ -171,19 +208,27 @@ export function useTokenVault() {
 		setMessage("A new 160-bit Base32 secret is ready.");
 	}
 
-	async function copyCode(account: TokenAccount) {
-		const code = codes[account.id];
+	async function copyCode(account: TokenAccount, kind: CodeKind = "current") {
+		const code = kind === "next" ? nextCodes[account.id] : codes[account.id];
 		if (!code) {
 			return;
 		}
 
+		const kindLabel = kind === "next" ? "next " : "";
+
 		try {
 			await navigator.clipboard.writeText(code);
-			setCopiedId(account.id);
-			setMessage(`${account.issuer} code copied.`);
-			window.setTimeout(() => setCopiedId(null), 1400);
+			if (copyTimerRef.current !== null) {
+				window.clearTimeout(copyTimerRef.current);
+			}
+			setCopiedCode({ accountId: account.id, kind });
+			announce(`${account.issuer} ${kindLabel}code copied.`);
+			copyTimerRef.current = window.setTimeout(() => {
+				setCopiedCode(null);
+				copyTimerRef.current = null;
+			}, 1500);
 		} catch {
-			setMessage("Code could not be copied. Select it and copy manually.");
+			announce(`Could not copy ${kindLabel}code. Select it and copy manually.`);
 		}
 	}
 
@@ -261,17 +306,19 @@ export function useTokenVault() {
 	return {
 		accounts,
 		codes,
-		copiedId,
+		copiedCode,
 		filteredAccounts,
 		form,
 		importAccounts,
 		message,
+		nextCodes,
 		otpUri,
 		progress,
 		query,
 		remaining,
 		selectedAccount,
 		selectedCode,
+		selectedNextCode,
 		showSecret,
 		addAccount,
 		clearMessage,

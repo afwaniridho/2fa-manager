@@ -916,6 +916,7 @@ select option {
  */
 .code-ticket {
   position: relative;
+  container: ticket / inline-size;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -924,7 +925,7 @@ select option {
   background: var(--surface-elevated);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-elevated);
-  padding: 22px 20px 18px;
+  padding: 0;
   text-align: center;
   overflow: hidden;
   flex-shrink: 0;
@@ -965,6 +966,7 @@ select option {
   align-items: center;
   gap: 12px;
   width: 100%;
+  padding: 22px 20px 18px;
 }
 
 /* Radial Timer */
@@ -1048,6 +1050,141 @@ select option {
 
 .ticket-copy-btn {
   width: min(100%, 280px);
+}
+
+/* Next-window code tray */
+.next-code-tray {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  background: var(--surface-tint);
+  border-top: 1px dashed var(--border);
+  text-align: left;
+  transition-property: background-color, border-color;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.next-code-tray-imminent {
+  background: rgba(217, 119, 87, 0.08);
+  border-top-color: rgba(217, 119, 87, 0.35);
+}
+
+.next-code-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.next-code-label-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.next-code-label {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--body);
+}
+
+.next-code-timing {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--body);
+  transition-property: border-color, color;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.next-code-tray-imminent .next-code-timing {
+  border-color: rgba(217, 119, 87, 0.4);
+  color: var(--primary-active);
+}
+
+.next-code-digits {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  color: var(--body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: all;
+  transition-property: color;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.next-code-tray-imminent .next-code-digits {
+  color: var(--ink);
+}
+
+.next-code-copy-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.secondary-button.next-code-copied {
+  background: rgba(47, 133, 90, 0.12);
+  border-color: rgba(47, 133, 90, 0.3);
+  color: var(--emerald-success);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .secondary-button.next-code-copied:hover:not(:disabled) {
+    background: rgba(47, 133, 90, 0.12);
+    border-color: rgba(47, 133, 90, 0.3);
+    color: var(--emerald-success);
+  }
+}
+
+@media (pointer: coarse) {
+  .next-code-copy-btn {
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+}
+
+@container ticket (inline-size < 300px) {
+  .next-code-tray {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .next-code-meta {
+    align-items: center;
+    text-align: center;
+  }
+
+  .next-code-label-row {
+    justify-content: center;
+  }
+
+  .next-code-copy-btn {
+    width: 100%;
+  }
 }
 
 /* Metric Cards Grid */
@@ -1734,12 +1871,14 @@ select option {
     padding: 10px 14px;
     gap: 10px;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
   }
 
   .brand-lockup {
     gap: 10px;
+    min-width: 0;
   }
 
   .brand-mark {
@@ -1757,6 +1896,8 @@ select option {
 
   .header-actions {
     width: auto;
+    margin-left: auto;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 6px;
   }
@@ -1892,6 +2033,12 @@ select option {
   .app-shell {
     padding-bottom: 64px;
   }
+
+  .toast-container {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    width: max-content;
+    max-width: calc(100vw - 24px);
+  }
 }
 
 @media (max-width: 640px) {
@@ -1907,7 +2054,7 @@ select option {
     font-size: clamp(2.2rem, 9vw, 3rem);
   }
 
-  .code-ticket {
+  .ticket-content {
     padding: 24px 16px 20px;
   }
 }
