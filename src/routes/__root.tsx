@@ -1,12 +1,7 @@
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-
+import { OG_IMAGE_ALT, OG_IMAGE_URL, SITE_NAME } from "../lib/seo";
 import "../styles.css";
-
-const siteUrl = "https://2fa-manager.ridhoafwani.dev";
-const title = "2FA Manager | Browser TOTP authenticator";
-const description =
-	"Generate two-factor authentication codes in your browser. Add TOTP accounts, copy codes, and import or export JSON backups. No sign-up required.";
 
 export const Route = createRootRoute({
 	head: () => ({
@@ -19,33 +14,28 @@ export const Route = createRootRoute({
 				content: "width=device-width, initial-scale=1, viewport-fit=cover",
 			},
 			{
-				title,
+				name: "robots",
+				content: "index, follow, max-image-preview:large",
 			},
-			{
-				name: "description",
-				content: description,
-			},
-			{ property: "og:type", content: "website" },
-			{ property: "og:site_name", content: "2FA Manager" },
-			{ property: "og:title", content: title },
-			{ property: "og:description", content: description },
-			{ property: "og:url", content: `${siteUrl}/` },
-			{ property: "og:image", content: `${siteUrl}/preview.png` },
-			{
-				property: "og:image:alt",
-				content: "2FA Manager with example accounts and a TOTP code countdown",
-			},
+			{ property: "og:site_name", content: SITE_NAME },
+			{ property: "og:image", content: OG_IMAGE_URL },
+			{ property: "og:image:width", content: "1200" },
+			{ property: "og:image:height", content: "630" },
+			{ property: "og:image:type", content: "image/png" },
+			{ property: "og:image:alt", content: OG_IMAGE_ALT },
 			{ name: "twitter:card", content: "summary_large_image" },
-			{ name: "twitter:title", content: title },
-			{ name: "twitter:description", content: description },
-			{ name: "twitter:image", content: `${siteUrl}/preview.png` },
+			{ name: "twitter:image", content: OG_IMAGE_URL },
+			{ name: "twitter:image:alt", content: OG_IMAGE_ALT },
 			{
 				name: "theme-color",
 				content: "#FAF9F5",
 			},
 		],
 		links: [
-			{ rel: "canonical", href: `${siteUrl}/` },
+			{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+			{ rel: "icon", href: "/favicon.ico", sizes: "any" },
+			{ rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+			{ rel: "manifest", href: "/manifest.json" },
 			{
 				rel: "preconnect",
 				href: "https://fonts.googleapis.com",

@@ -20,10 +20,12 @@ Explain the problem your pull request solves and how you checked it. Keep unrela
 
 ## Where to start
 
-- `src/routes/index.tsx` contains the account list, code display, and token form.
+- `src/routes/index.tsx` contains the account list, code display, token form, and landing overview.
+- `src/routes/guide.tsx` and `src/routes/security.tsx` serve the SSR TOTP guide and security/FAQ pages.
+- `src/lib/seo.ts` defines site metadata, canonical helpers, FAQs, and JSON-LD builders.
 - `src/hooks/useTokenVault.ts` manages local storage, accounts, and backups.
 - `src/lib/totp.ts` calculates codes and parses provisioning URIs.
 - `src/lib/tokenAccounts.ts` handles account records and JSON imports.
 - `src/styles.css` defines the interface styling.
 
-The repository does not currently include a license. Do not assume it grants permission to redistribute or reuse the code under an open-source license.
+This project is released under the [MIT License](LICENSE). By contributing, you agree that your contributions will be licensed under the same terms. For security issues, follow [SECURITY.md](SECURITY.md).
