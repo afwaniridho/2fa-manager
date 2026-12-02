@@ -274,6 +274,13 @@ function Home() {
 	const timerPeriod = vault.selectedAccount?.period || 30;
 	const timerOffset = timerCircumference * (1 - vault.remaining / timerPeriod);
 	const isTimerResetting = vault.remaining === timerPeriod;
+	const isCurrentCopied =
+		vault.copiedCode?.accountId === vault.selectedAccount?.id &&
+		vault.copiedCode?.kind === "current";
+	const isNextCopied =
+		vault.copiedCode?.accountId === vault.selectedAccount?.id &&
+		vault.copiedCode?.kind === "next";
+	const isRolloverImminent = vault.remaining <= 5;
 
 	return (
 		<div className="app-shell">
@@ -506,7 +513,9 @@ function Home() {
 									vault.filteredAccounts.map((item) => {
 										const theme = getIssuerTheme(item.issuer);
 										const isSelected = vault.selectedAccount?.id === item.id;
-										const isCopied = vault.copiedId === item.id;
+										const isCopied =
+											vault.copiedCode?.accountId === item.id &&
+											vault.copiedCode.kind === "current";
 										const currentCode = vault.codes[item.id] || "";
 
 										return (
@@ -743,20 +752,62 @@ function Home() {
 													onClick={() => vault.copyCode(vault.selectedAccount)}
 												>
 													<MorphIcon
-														isActive={
-															vault.copiedId === vault.selectedAccount.id
-														}
+														isActive={isCurrentCopied}
 														ActiveIcon={Check}
 														InactiveIcon={Copy}
 														className="size-4 text-inherit"
 													/>
 													<span>
-														{vault.copiedId === vault.selectedAccount.id
+														{isCurrentCopied
 															? "Copied to clipboard"
 															: "Copy code"}
 													</span>
 												</button>
 											</div>
+										</div>
+
+										<div
+											className={`next-code-tray ${isRolloverImminent ? "next-code-tray-imminent" : ""}`}
+										>
+											<div className="next-code-meta">
+												<div className="next-code-label-row">
+													<span className="next-code-label">Next code</span>
+													<span className="next-code-timing tabular-nums">
+														in {vault.remaining}s
+													</span>
+												</div>
+												<code className="next-code-digits">
+													{formatCode(
+														vault.selectedNextCode,
+														vault.selectedAccount.digits,
+													)}
+												</code>
+											</div>
+
+											<button
+												type="button"
+												className={`secondary-button next-code-copy-btn ${isNextCopied ? "next-code-copied" : ""}`}
+												disabled={!vault.selectedNextCode}
+												onClick={() =>
+													vault.copyCode(vault.selectedAccount, "next")
+												}
+											>
+												<MorphIcon
+													isActive={isNextCopied}
+													ActiveIcon={Check}
+													InactiveIcon={Copy}
+													className="size-3.5 text-inherit"
+												/>
+												<span>
+													{isNextCopied ? (
+														"Copied"
+													) : (
+														<>
+															Copy next<span className="sr-only"> code</span>
+														</>
+													)}
+												</span>
+											</button>
 										</div>
 									</div>
 
