@@ -1,0 +1,26 @@
+# 2FA Manager
+
+> An open-source (MIT) browser-based TOTP authenticator and 2FA code generator. Generates RFC 6238 verification codes locally using the Web Crypto API with no sign-up required.
+
+- Live app: https://2fa-manager.ridhoafwani.dev/
+- User guide: https://2fa-manager.ridhoafwani.dev/guide
+- Security, privacy & FAQ: https://2fa-manager.ridhoafwani.dev/security
+- Source code (MIT License): https://github.com/afwaniridho/2fa-manager
+
+## Core capabilities
+
+- RFC 6238 TOTP code calculation locally in the browser via `crypto.subtle` (Web Crypto API)
+- Supports SHA-1, SHA-256, and SHA-512 hash algorithms
+- Supports 6, 7, or 8 digits and custom refresh periods (such as 30s, 45s, or 60s)
+- Add accounts via manual Base32 setup secret or `otpauth://totp/...` provisioning URI
+- Export and import accounts as JSON backup files
+- Keyboard shortcuts (`/` and `Ctrl+K` / `Cmd+K` for search) and responsive desktop/tablet/mobile layout
+- Self-hostable on Cloudflare Workers (React 19, TypeScript, TanStack Start, Tailwind CSS 4)
+
+## Storage model and explicit limitations
+
+- Token secrets are never sent to an application backend; TOTP calculation runs locally in the browser.
+- Saved secrets in `localStorage` and exported JSON backup files are **unencrypted**. There is no master password or vault lock.
+- Accounts are scoped to the current browser profile and site origin, and do not sync across devices.
+- The hosted site loads static application assets and Google Fonts over the network.
+- Does **not** include a camera QR code scanner, Google Authenticator migration export import, SMS/push/passkey management, or an offline service worker.

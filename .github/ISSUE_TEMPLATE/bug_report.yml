@@ -1,0 +1,37 @@
+name: Bug report
+description: Report an unexpected issue or regression in 2FA Manager
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste a real 2FA secret, `otpauth://` URI, recovery code, or live JSON backup.**
+        Use dummy values (such as `JBSWY3DPEHPK3PXP`) and example accounts in all descriptions and screenshots.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Provide minimal steps using dummy tokens or example inputs.
+      placeholder: |
+        1. Open 2FA Manager
+        2. ...
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and OS
+      placeholder: "e.g. Chrome 131 on macOS 15, Safari on iOS 18"
+    validations:
+      required: true

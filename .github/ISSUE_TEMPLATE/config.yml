@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Live App (2FA Manager)
+    url: https://2fa-manager.ridhoafwani.dev/
+    about: Use the hosted browser-based TOTP authenticator
+  - name: TOTP & otpauth:// Guide
+    url: https://2fa-manager.ridhoafwani.dev/guide
+    about: Learn how RFC 6238 TOTP and provisioning URIs work
+  - name: Report a Security Vulnerability
+    url: https://github.com/afwaniridho/2fa-manager/security/advisories/new
+    about: Privately report security issues instead of opening a public issue
