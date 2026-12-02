@@ -6,6 +6,12 @@ export type TotpConfig = {
 	digits?: number;
 	algorithm?: TotpAlgorithm;
 	now?: number;
+	counterOffset?: number;
+};
+
+export type TotpCodePair = {
+	current: string;
+	next: string;
 };
 
 export type ParsedOtpAuthUri = {
@@ -84,10 +90,27 @@ export async function generateTotp({
 	digits = 6,
 	algorithm = "SHA-1",
 	now = Date.now(),
+	counterOffset = 0,
 }: TotpConfig) {
-	const counter = Math.floor(Math.floor(now / 1000) / period);
+	const counter = Math.floor(Math.floor(now / 1000) / period) + counterOffset;
 	const bytes = decodeBase32(secret);
 	return generateHotp(bytes, counter, digits, algorithm);
+}
+
+export async function generateTotpPair({
+	secret,
+	period = 30,
+	digits = 6,
+	algorithm = "SHA-1",
+	now = Date.now(),
+}: Omit<TotpConfig, "counterOffset">): Promise<TotpCodePair> {
+	const counter = Math.floor(Math.floor(now / 1000) / period);
+	const bytes = decodeBase32(secret);
+	const [current, next] = await Promise.all([
+		generateHotp(bytes, counter, digits, algorithm),
+		generateHotp(bytes, counter + 1, digits, algorithm),
+	]);
+	return { current, next };
 }
 
 export async function generateHotp(
